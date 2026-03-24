@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meat Boy — Three.js WebGPU</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      overflow: hidden;
+      font-family: 'Courier New', monospace;
+    }
+
+    canvas { display: block; }
+
+    #hud {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      color: #fff;
+      font-size: 16px;
+      text-shadow: 0 0 8px #f00, 0 0 16px #900;
+      pointer-events: none;
+      z-index: 10;
+      line-height: 1.8;
+    }
+
+    #hud .label { color: #aaa; font-size: 12px; }
+    #hud .value { color: #fff; font-size: 18px; font-weight: bold; }
+
+    #coins-display {
+      display: flex;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .coin-pip {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #333;
+      border: 2px solid #555;
+      transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .coin-pip.collected {
+      background: #ffaa00;
+      border-color: #ffcc44;
+      box-shadow: 0 0 8px #ffaa00;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      z-index: 20;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    #overlay h1 {
+      font-size: 48px;
+      font-weight: bold;
+      text-shadow: 0 0 20px #f00, 0 0 40px #900;
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+    }
+
+    #overlay p {
+      font-size: 18px;
+      color: #aaa;
+      animation: blink 1.2s infinite;
+    }
+
+    #overlay.hidden { opacity: 0; }
+
+    #renderer-badge {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      font-size: 11px;
+      color: #444;
+      text-align: right;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    #death-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ff0000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 0.05s;
+    }
+
+    #win-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.85);
+      color: #fff;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+
+    #win-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #win-overlay h1 {
+      font-size: 56px;
+      color: #44ff88;
+      text-shadow: 0 0 20px #44ff88;
+      margin-bottom: 16px;
+    }
+
+    #win-overlay .stats {
+      font-size: 20px;
+      color: #aaa;
+      line-height: 2;
+      text-align: center;
+    }
+
+    #win-overlay button {
+      margin-top: 32px;
+      padding: 12px 32px;
+      background: transparent;
+      border: 2px solid #44ff88;
+      color: #44ff88;
+      font-size: 18px;
+      font-family: 'Courier New', monospace;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    #win-overlay button:hover { background: rgba(68,255,136,0.15); }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div class="label">PIÈCES</div>
+    <div id="coins-display">
+      <div class="coin-pip" id="pip-0"></div>
+      <div class="coin-pip" id="pip-1"></div>
+      <div class="coin-pip" id="pip-2"></div>
+    </div>
+    <div class="label" style="margin-top:8px;">MORTS</div>
+    <div class="value" id="death-count">0</div>
+  </div>
+
+  <div id="renderer-badge">
+    <div id="renderer-type">Initialisation…</div>
+  </div>
+
+  <div id="overlay">
+    <h1>MEAT BOY</h1>
+    <p>Appuie sur une touche pour commencer</p>
+    <div style="margin-top:24px;font-size:13px;color:#555;text-align:center;line-height:1.8;">
+      ← → ou A D : se déplacer<br>
+      Espace / W / ↑ : sauter<br>
+      Appuie sur un mur pour wall-jump<br>
+      Récupère les 3 pièces et atteins le drapeau !
+    </div>
+  </div>
+
+  <div id="death-overlay"></div>
+
+  <div id="win-overlay">
+    <h1>VICTOIRE !</h1>
+    <div class="stats" id="win-stats"></div>
+    <button onclick="location.reload()">REJOUER</button>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
